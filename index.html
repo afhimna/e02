@@ -88,6 +88,7 @@ body {
     font-weight: bold;
     letter-spacing: 4px;
     margin-bottom: 25px;
+    animation: barisMuncul 0.8s cubic-bezier(.2,.7,.2,1) both;
 }
 
 /* Kartu: satu pelajaran per layar */
@@ -100,9 +101,23 @@ body {
 }
 .kartu.aktif {
     display: block;
-    animation: muncul 0.2s ease-out;
+    animation: kartuMuncul 0.45s ease-out both;
 }
-@keyframes muncul { from { opacity: 0; } to { opacity: 1; } }
+
+/* Kemunculan elegan: baris demi baris */
+.kartu.aktif > * {
+    animation: barisMuncul 0.7s cubic-bezier(.2,.7,.2,1) both;
+    animation-delay: calc(0.15s + var(--i, 0) * 0.12s);
+}
+
+@keyframes kartuMuncul {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+@keyframes barisMuncul {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
 
 /* Subjudul */
 .subjudul {
@@ -217,14 +232,15 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .kartu.aktif { animation: none; }
+    .judul, .kartu.aktif, .kartu.aktif > * { animation: none; }
 }
 
 /* Cetak: tampilkan semua pelajaran */
 @media print {
     body { background: #fff !important; color: #000; padding-bottom: 20px; }
     #tema, #nav, .tombol-home { display: none !important; }
-    .kartu { display: block !important; break-inside: avoid; margin-bottom: 20px; animation: none; }
+    .kartu { display: block !important; break-inside: avoid; margin-bottom: 20px; }
+    .judul, .kartu, .kartu > * { animation: none !important; }
 }
 </style>
 </head>
@@ -318,6 +334,10 @@ function render(data) {
     const home = el('a', 'tombol-home', 'Kembali ke halaman utama');
     home.href = 'https://afhimna.github.io/home';
     kartuList[kartuList.length - 1].appendChild(home);
+
+    // Urutan kemunculan tiap baris (dibatasi agar kartu panjang tidak terlalu lama)
+    kartuList.forEach(k => Array.from(k.children).forEach((c, n) =>
+        c.style.setProperty('--i', Math.min(n, 12))));
 
     // Titik navigasi (disembunyikan jika pelajaran banyak)
     const titik = document.getElementById('titik');

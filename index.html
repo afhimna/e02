@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Hasil Belajar</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #FFD700;
+    --text: #1a1a1a;
+    --card: rgba(255,255,255,0.45);
+    --card-border: rgba(0,0,0,0.12);
+    --sumber-bg: rgba(0,0,0,0.10);
+    --sumber-text: #4a3200;
+    --syair-bg: rgba(255,255,255,0.5);
+    --line: #1a1a1a;
+    --btn-bg: #fff3b0;
+    --nav-bg: #ffe678;
+}
+[data-theme="dark"] {
+    --bg: #1c170c;
+    --text: #f3e9c8;
+    --card: rgba(255,255,255,0.06);
+    --card-border: rgba(255,215,0,0.22);
+    --sumber-bg: rgba(255,215,0,0.12);
+    --sumber-text: #ffd84d;
+    --syair-bg: rgba(255,215,0,0.08);
+    --line: #ffd84d;
+    --btn-bg: #3a2f12;
+    --nav-bg: #14110a;
+}
+
+body {
+    margin: 0;
+    padding: 40px 20px 110px;
+    font-family: "Times New Roman", serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+/* Tombol mode gelap */
+#tema {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 10;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--card-border);
+    border-radius: 50%;
+    background: var(--btn-bg);
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* Tombol halaman utama (muncul di pelajaran terakhir) */
+.tombol-home {
+    display: block;
+    width: fit-content;
+    margin: 22px auto 12px;
+    padding: 12px 26px;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    background: var(--btn-bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.tombol-home:active { opacity: 0.6; }
+
+/* Judul */
+.judul {
+    text-align: center;
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: bold;
+    letter-spacing: 4px;
+    margin-bottom: 25px;
+}
+
+/* Kartu: satu pelajaran per layar */
+.kartu {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 22px 20px 12px;
+}
+.kartu.aktif {
+    display: block;
+    animation: muncul 0.2s ease-out;
+}
+@keyframes muncul { from { opacity: 0; } to { opacity: 1; } }
+
+/* Subjudul */
+.subjudul {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 16px;
+    padding-bottom: 6px;
+    border-bottom: 3px solid var(--line);
+    text-align: center;
+    font-size: clamp(18px, 4vw, 26px);
+    font-weight: bold;
+}
+
+/* Teks Arab */
+.arab {
+    font-family: 'Amiri', serif;
+    direction: rtl;
+    text-align: justify;
+    text-align-last: right;
+    font-size: clamp(18px, 4.5vw, 22px);
+    line-height: 1.7;
+    margin-bottom: 6px;
+    padding: 4px 12px;
+    border-radius: 10px;
+}
+
+.arab.sumber {
+    background: var(--sumber-bg);
+    color: var(--sumber-text);
+    font-size: clamp(16px, 4vw, 19px);
+    line-height: 1.6;
+    border-right: 4px solid var(--line);
+    text-align: right;
+    text-align-last: right;
+}
+
+.arab.syair {
+    text-align: center;
+    text-align-last: center;
+    font-size: clamp(19px, 4.8vw, 24px);
+    background: var(--syair-bg);
+    border: 1px dashed var(--card-border);
+}
+.arab.syair .syatr { display: inline-block; margin: 0 14px; }
+.arab.syair .pemisah { opacity: 0.6; }
+
+.kitab { font-weight: bold; }
+
+/* Navigasi bawah */
+#nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--nav-bg);
+    border-top: 1px solid var(--card-border);
+}
+#nav.siap { display: flex; }
+#nav button.arah {
+    flex: 0 0 auto;
+    width: 64px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    background: var(--btn-bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 30px;
+    line-height: 1;
+    font-weight: bold;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+#nav button.arah:active { opacity: 0.6; }
+#nav button.arah:disabled { opacity: 0.3; cursor: default; }
+#info {
+    flex: 1 1 auto;
+    text-align: center;
+    max-width: 260px;
+}
+#nomor { font-weight: bold; font-size: 15px; }
+#titik {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 6px;
+}
+#titik button {
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--text);
+    opacity: 0.3;
+    cursor: pointer;
+}
+#titik button.aktif { opacity: 1; }
+
+.error {
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kartu.aktif { animation: none; }
+}
+
+/* Cetak: tampilkan semua pelajaran */
+@media print {
+    body { background: #fff !important; color: #000; padding-bottom: 20px; }
+    #tema, #nav, .tombol-home { display: none !important; }
+    .kartu { display: block !important; break-inside: avoid; margin-bottom: 20px; animation: none; }
+}
+</style>
+</head>
+
+<body>
+
+<button id="tema" aria-label="Ganti mode terang/gelap">🌙</button>
+
+<div class="container" id="konten"></div>
+
+<div id="nav">
+    <button class="arah" id="prev" aria-label="Sebelumnya">‹</button>
+    <div id="info">
+        <div id="nomor"></div>
+        <div id="titik"></div>
+    </div>
+    <button class="arah" id="next" aria-label="Berikutnya">›</button>
+</div>
+
+<script>
+const JSON_URL = 'data.json';
+
+/* ---------- Mode gelap ---------- */
+const root = document.documentElement;
+const tombolTema = document.getElementById('tema');
+
+function setTema(t) {
+    root.setAttribute('data-theme', t);
+    tombolTema.textContent = t === 'dark' ? '☀️' : '🌙';
+    try { localStorage.setItem('tema', t); } catch (e) {}
+}
+(function initTema() {
+    let t = null;
+    try { t = localStorage.getItem('tema'); } catch (e) {}
+    if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    setTema(t);
+})();
+tombolTema.addEventListener('click', () =>
+    setTema(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+/* ---------- Helper & render ---------- */
+function el(tag, className, text) {
+    const e = document.createElement(tag);
+    e.className = className;
+    if (text !== undefined) e.textContent = text;
+    return e;
+}
+
+function barisIsi(teks) {
+    if (teks.includes(' * ')) {                       // bait syair: syatr * syatr
+        const [a, ...sisa] = teks.split(' * ');
+        const row = el('div', 'arab syair');
+        row.appendChild(el('span', 'syatr', a.trim()));
+        row.appendChild(el('span', 'pemisah', '✦'));
+        row.appendChild(el('span', 'syatr', sisa.join(' * ').trim()));
+        return row;
+    }
+    return el('div', 'arab', teks);
+}
+
+let kartuList = [];
+let titikList = [];
+let sekarang = -1;
+
+function render(data) {
+    const box = document.getElementById('konten');
+    box.innerHTML = '';
+
+    if (data.judul) {
+        document.title = data.judul;
+        box.appendChild(el('div', 'judul', data.judul));
+    }
+
+    kartuList = (data.bagian || []).map(b => {
+        const kartu = el('section', 'kartu');
+        if (b.subjudul) kartu.appendChild(el('div', 'subjudul', b.subjudul));
+        if (b.kitab) {
+            const row = el('div', 'arab sumber');
+            row.appendChild(el('span', 'kitab', b.kitab));
+            if (b.sumber) row.appendChild(document.createTextNode(' ' + b.sumber));
+            kartu.appendChild(row);
+        }
+        (b.isi || []).forEach(teks => kartu.appendChild(barisIsi(teks)));
+        box.appendChild(kartu);
+        return kartu;
+    });
+
+    if (!kartuList.length) return;
+
+    // Tombol kembali ke halaman utama di pelajaran terakhir (tab yang sama)
+    const home = el('a', 'tombol-home', 'Kembali ke halaman utama');
+    home.href = 'https://afhimna.github.io/home';
+    kartuList[kartuList.length - 1].appendChild(home);
+
+    // Titik navigasi (disembunyikan jika pelajaran banyak)
+    const titik = document.getElementById('titik');
+    titik.innerHTML = '';
+    titikList = [];
+    if (kartuList.length <= 10) {
+        kartuList.forEach((_, i) => {
+            const t = document.createElement('button');
+            t.setAttribute('aria-label', 'Pelajaran ' + (i + 1));
+            t.addEventListener('click', () => tampil(i));
+            titik.appendChild(t);
+            titikList.push(t);
+        });
+    }
+
+    document.getElementById('nav').classList.add('siap');
+
+    // Pelajaran awal: dari #hash, lalu terakhir dibuka, lalu pertama
+    let awal = parseInt(location.hash.replace('#', ''), 10) - 1;
+    if (isNaN(awal)) {
+        try { awal = parseInt(localStorage.getItem('pelajaran'), 10); } catch (e) {}
+    }
+    if (isNaN(awal) || awal < 0 || awal >= kartuList.length) awal = 0;
+    tampil(awal, true);
+}
+
+/* ---------- Tampilkan satu pelajaran ---------- */
+function tampil(i, tanpaScroll) {
+    if (i < 0 || i >= kartuList.length || i === sekarang) return;
+
+    if (sekarang >= 0) kartuList[sekarang].classList.remove('aktif');
+    kartuList[i].classList.add('aktif');
+
+    sekarang = i;
+    document.getElementById('nomor').textContent = (i + 1) + ' / ' + kartuList.length;
+    document.getElementById('prev').disabled = i === 0;
+    document.getElementById('next').disabled = i === kartuList.length - 1;
+    titikList.forEach((t, n) => t.classList.toggle('aktif', n === i));
+
+    try { localStorage.setItem('pelajaran', i); } catch (e) {}
+    history.replaceState(null, '', '#' + (i + 1));
+    if (!tanpaScroll) window.scrollTo(0, 0);
+}
+
+document.getElementById('prev').addEventListener('click', () => tampil(sekarang - 1));
+document.getElementById('next').addEventListener('click', () => tampil(sekarang + 1));
+
+/* ---------- Keyboard ---------- */
+document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft')  tampil(sekarang - 1);
+    if (e.key === 'ArrowRight') tampil(sekarang + 1);
+});
+
+/* ---------- Muat data ---------- */
+fetch(JSON_URL)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(render)
+    .catch(err => {
+        document.getElementById('konten').appendChild(
+            el('div', 'error', 'Gagal memuat ' + JSON_URL + '. Pastikan file ada di folder yang sama dan dibuka lewat server/hosting.')
+        );
+        console.error(err);
+    });
+</script>
+
+</body>
+</html>

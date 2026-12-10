@@ -64,7 +64,7 @@ body {
 
 /* Tombol halaman utama (muncul di pelajaran terakhir) */
 .tombol-home {
-    display: block;
+    display: none;
     width: fit-content;
     margin: 22px auto 12px;
     padding: 12px 26px;
@@ -80,6 +80,10 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 .tombol-home:active { opacity: 0.6; }
+.tombol-home.tampil {
+    display: block;
+    animation: barisMuncul 0.9s cubic-bezier(.2,.7,.2,1) both;
+}
 
 /* Judul */
 .judul {
@@ -105,7 +109,7 @@ body {
 }
 
 /* Kemunculan elegan: baris demi baris */
-.kartu.aktif > * {
+.kartu.aktif > *:not(.tombol-home) {
     animation: barisMuncul 0.7s cubic-bezier(.2,.7,.2,1) both;
     animation-delay: calc(0.15s + var(--i, 0) * 0.12s);
 }
@@ -232,7 +236,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .judul, .kartu.aktif, .kartu.aktif > * { animation: none; }
+    .judul, .kartu.aktif, .kartu.aktif > *, .tombol-home.tampil { animation: none; }
 }
 
 /* Cetak: tampilkan semua pelajaran */
@@ -304,6 +308,7 @@ function barisIsi(teks) {
 let kartuList = [];
 let titikList = [];
 let sekarang = -1;
+let timerHome = null;
 
 function render(data) {
     const box = document.getElementById('konten');
@@ -355,13 +360,8 @@ function render(data) {
 
     document.getElementById('nav').classList.add('siap');
 
-    // Pelajaran awal: dari #hash, lalu terakhir dibuka, lalu pertama
-    let awal = parseInt(location.hash.replace('#', ''), 10) - 1;
-    if (isNaN(awal)) {
-        try { awal = parseInt(localStorage.getItem('pelajaran'), 10); } catch (e) {}
-    }
-    if (isNaN(awal) || awal < 0 || awal >= kartuList.length) awal = 0;
-    tampil(awal, true);
+    // Selalu mulai dari pelajaran pertama
+    tampil(0, true);
 }
 
 /* ---------- Tampilkan satu pelajaran ---------- */
@@ -377,8 +377,16 @@ function tampil(i, tanpaScroll) {
     document.getElementById('next').disabled = i === kartuList.length - 1;
     titikList.forEach((t, n) => t.classList.toggle('aktif', n === i));
 
-    try { localStorage.setItem('pelajaran', i); } catch (e) {}
-    history.replaceState(null, '', '#' + (i + 1));
+    // Tombol home muncul 5 detik setelah halaman terakhir tampil
+    clearTimeout(timerHome);
+    const home = document.querySelector('.tombol-home');
+    if (home) {
+        home.classList.remove('tampil');
+        if (i === kartuList.length - 1) {
+            timerHome = setTimeout(() => home.classList.add('tampil'), 5000);
+        }
+    }
+
     if (!tanpaScroll) window.scrollTo(0, 0);
 }
 

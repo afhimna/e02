@@ -62,6 +62,23 @@ body {
     cursor: pointer;
 }
 
+/* Transisi halus saat ganti tema (hanya aktif sesaat, ringan di HP) */
+html.ganti-tema body,
+html.ganti-tema .judul,
+html.ganti-tema .kartu,
+html.ganti-tema .subjudul,
+html.ganti-tema .arab,
+html.ganti-tema #nav,
+html.ganti-tema button,
+html.ganti-tema .tombol-home {
+    transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease;
+}
+#tema.putar { animation: putarIkon 0.45s ease; }
+@keyframes putarIkon {
+    from { transform: rotate(-120deg) scale(0.6); opacity: 0; }
+    to   { transform: none; opacity: 1; }
+}
+
 /* Tombol halaman utama (muncul di pelajaran terakhir) */
 .tombol-home {
     display: none;
@@ -236,7 +253,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .judul, .kartu.aktif, .kartu.aktif > *, .tombol-home.tampil { animation: none; }
+    .judul, .kartu.aktif, .kartu.aktif > *, .tombol-home.tampil, #tema.putar { animation: none; }
+    html.ganti-tema * { transition: none !important; }
 }
 
 /* Cetak: tampilkan semua pelajaran */
@@ -282,8 +300,16 @@ function setTema(t) {
     if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     setTema(t);
 })();
-tombolTema.addEventListener('click', () =>
-    setTema(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+let timerTema = null;
+tombolTema.addEventListener('click', () => {
+    clearTimeout(timerTema);
+    root.classList.add('ganti-tema');
+    tombolTema.classList.remove('putar');
+    void tombolTema.offsetWidth;              // ulang animasi ikon
+    tombolTema.classList.add('putar');
+    setTema(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    timerTema = setTimeout(() => root.classList.remove('ganti-tema'), 500);
+});
 
 /* ---------- Helper & render ---------- */
 function el(tag, className, text) {
